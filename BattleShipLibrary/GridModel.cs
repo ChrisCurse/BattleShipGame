@@ -22,7 +22,7 @@ namespace BattleShipLibrary
             }
 
             Spaces = new List<GridSpot>(numSpaces);
-            
+
             for (int i = 0; i < root; i++)
             {
                 string letter = ((char)('A' + i)).ToString();
@@ -32,8 +32,8 @@ namespace BattleShipLibrary
                     Spaces.Add(new GridSpot(letter + StartingNumber));
                     StartingNumber++;
                 }
-                
-                
+
+
             }
             _numSpaces = numSpaces;
             _numRows = root;
@@ -41,18 +41,32 @@ namespace BattleShipLibrary
         }
 
         private bool IsPerfectSquare(int numSpaces, out int root)
-        { 
+        {
             root = (int)Math.Sqrt(numSpaces);
             return root * root == numSpaces;
 
 
         }
+        private string ReplaceWithHitOrMissSymbol(string gridDisplay)
+        {
+            List<GridSpot> hitSpots = Spaces.Where(s => s.Status == Status.Hit).ToList();
+            List<GridSpot> missSpots = Spaces.Where(s => s.Status == Status.Miss).ToList();
 
-        public List<GridSpot> Spaces { get; private set; }
+            foreach (var spot in hitSpots)
+            {
+                gridDisplay = gridDisplay.Replace(spot.Location, "X"); // Replace hit spots with 'X'
+            }
+            foreach (var spot in missSpots)
+            {
+                gridDisplay = gridDisplay.Replace(spot.Location, "O"); // Replace miss spots with 'O'
+            }
+            return gridDisplay;
+        }
+        private List<GridSpot> Spaces { get;  set; }
 
-        public string DisplayGrid(bool flipped = false) 
-        { 
-           string gridDisplay = string.Empty;
+        public string DisplayGrid(bool flipped = false)
+        {
+            string gridDisplay = string.Empty;
             if (!flipped)
             {
 
@@ -65,13 +79,13 @@ namespace BattleShipLibrary
                     }
                 }
             }
-            else 
-            { 
+            else
+            {
                 int StartingIndex = 0;
                 do
                 {
                     gridDisplay += Spaces[StartingIndex].Location + " ";
-                    for(int i = StartingIndex + _numRows; i < Spaces.Count; i += _numRows)
+                    for (int i = StartingIndex + _numRows; i < Spaces.Count; i += _numRows)
                     {
                         gridDisplay += Spaces[i].Location + " ";
                     }
@@ -89,22 +103,8 @@ namespace BattleShipLibrary
 
         }
 
-        private string ReplaceWithHitOrMissSymbol(string gridDisplay)
-        {
-            List<GridSpot> hitSpots = Spaces.Where(s => s.Status == Status.Hit).ToList();
-            List<GridSpot> missSpots = Spaces.Where(s => s.Status == Status.Miss).ToList();
 
-            foreach (var spot in hitSpots)
-            {
-                gridDisplay = gridDisplay.Replace(spot.Location, "X"); // Replace hit spots with 'X'
-            }
-            foreach (var spot in missSpots)
-            {
-                gridDisplay = gridDisplay.Replace(spot.Location, "O"); // Replace miss spots with 'O'
-            }   
-            return gridDisplay;
-        }
-
+        //Function to check if a spot is available for placement
         public bool IsSpotAvailable(GridSpot spot)
         {
             switch (spot.Status)
@@ -118,6 +118,12 @@ namespace BattleShipLibrary
                     break;
             }
 
+        }
+        // Function to check if a spot is valid for a shot
+        public bool IsValidSpot(GridSpot spot)
+        {
+            // Check if the spot is within the grid boundaries
+            return Spaces.Any(s => s.Location == spot.Location);
         }
     }
 }

@@ -18,7 +18,7 @@ namespace BattleShipLibrary
                 {
                     throw new ArgumentException("Location cannot be null or empty.");
                 }
-                else if (value.Length != 2 || !char.IsLetter(value[0]) || !int.TryParse(value.Substring(1), out _))
+                else if (value.Length < 2 || !char.IsLetter(value[0]) || !int.TryParse(value.Substring(1), out _))
                 {
                     // Check if the first character is a letter and the second character is a digit
                     // This ensures that the location is in the format 'A1', 'B2', etc.

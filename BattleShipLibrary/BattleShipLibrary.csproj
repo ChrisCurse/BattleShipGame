@@ -41,6 +41,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="GamePlay.cs" />
     <Compile Include="GridModel.cs" />
     <Compile Include="GridSpot.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36301.6 d17.14
+VisualStudioVersion = 17.14.36301.6
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BattleShipLibrary", "BattleShipLibrary\BattleShipLibrary.csproj", "{FD84FA60-5E71-41F8-99CD-DF223CE09ECE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BattleShipConsoleApp", "BattleShipConsoleApp\BattleShipConsoleApp.csproj", "{B6069F71-4C3A-42FD-A0F0-84DFE95CC19D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{FD84FA60-5E71-41F8-99CD-DF223CE09ECE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FD84FA60-5E71-41F8-99CD-DF223CE09ECE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FD84FA60-5E71-41F8-99CD-DF223CE09ECE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B6069F71-4C3A-42FD-A0F0-84DFE95CC19D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B6069F71-4C3A-42FD-A0F0-84DFE95CC19D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B6069F71-4C3A-42FD-A0F0-84DFE95CC19D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B6069F71-4C3A-42FD-A0F0-84DFE95CC19D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
