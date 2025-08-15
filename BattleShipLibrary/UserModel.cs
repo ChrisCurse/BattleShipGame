@@ -139,6 +139,8 @@ namespace BattleShipLibrary
             spot.Status = Status.Ship; // Mark the spot as occupied by a ship
             ShipLocations.Add(spot); // Add the ship to the user's ship locations
         }
+
+       
     }
 
 }

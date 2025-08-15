@@ -102,6 +102,23 @@ namespace BattleShipLibrary
             return gridDisplay;
 
         }
+        public bool IsLocationAttackable(string location) 
+        { GridSpot space = Spaces.Where(s => s.Location == location).FirstOrDefault();
+            switch (space.Status) 
+            {
+
+                case Status.Empty:
+                    return true; // Spot is empty, available for placement
+                case Status.Ship:
+                    return true; // Spot has a ship, not available
+                default:
+                    return false; // Spot is either Hit or Miss, not available
+                    break;
+
+            }
+        
+        
+        }
 
 
         //Function to check if a spot is available for placement
@@ -124,6 +141,20 @@ namespace BattleShipLibrary
         {
             // Check if the spot is within the grid boundaries
             return Spaces.Any(s => s.Location == spot.Location);
+        }
+        public bool IsValidSpot(string location)
+        {
+            // Check if the spot is within the grid boundaries
+            return Spaces.Any(s => s.Location == location);
+        }
+
+        public GridSpot GetGridSpot(string Location)
+        {
+            return Spaces.Where(s => s.Location == Location).FirstOrDefault();
+
+
+
+
         }
     }
 }

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace BattleShipConsoleApp
@@ -12,7 +13,8 @@ namespace BattleShipConsoleApp
         static void Main(string[] args)
         {
             MainGame game = new MainGame();
-            game.InitializeGame();
+            game.Start();
+            game.PlayGame();
 
         }
     }
@@ -44,7 +46,7 @@ namespace BattleShipConsoleApp
         public int GamePlayerCount { get; private set; }
         public int GameGridSize { get; private set; } = 25; // Default grid size, can be changed later
         public GamePlay GamePlay { get; private set; }
-        public void InitializeGame()
+        public void Start()
         {
             // Initialize game settings, load resources, etc.
             StartGame();
@@ -65,10 +67,117 @@ namespace BattleShipConsoleApp
             }
             GamePlay = new GamePlay(players);
         }
+
+        public void PlayGame()
+        {
+            // This method would handle the main game loop, player turns, and game logic
+            // For example, players take turns shooting at each other's grids
+            // and checking for hits or misses.
+            Console.Clear();
+           
+            DisplayIntro();
+
+
+            DisplayStatus();
+            // Implement game logic here
+            Fight();
+
+
+            Console.Clear();
+
+        }
+        private void Fight()
+        {
+            while (!GamePlay.IsGameOver())
+            {
+                foreach (var player in GamePlay.Players)
+                {
+                    UserManager.GreetUserForTurn(player.UserName);
+                    if (player.RemainingFleet.Count > 0)
+                    {
+                        // Player takes their turn
+                        Console.WriteLine($"{player.UserName}, it's your turn!");
+                        // Here you would implement the logic for the player to take a shot
+                        // For example, ask for input and process the shot
+                        if(GamePlay.Players.Count > 2)
+                        {
+                            //Get the opponent to attack from user  
+                            UserManager.AskForPlayerToAttack(GamePlay.RemainingPlayers.Select(x => x.UserName));
+                            string opponentName = Console.ReadLine();
+                            UserModel opponent = GamePlay.Players.FirstOrDefault(p => p.UserName.Equals(opponentName, StringComparison.OrdinalIgnoreCase));
+
+                            //Make method to retrieve opponent's gridspot
+                            GridSpot opponentsSpot = GetValidShotFromAttacker(opponent);
+                            bool hitOrMiss = player.AttackOpponent(opponent, opponentsSpot);
+
+                            //Now let the user know if they hit or missed
+                            //Display the opponent's grid with the shot result maybe?
+                            //You probably wanted to display the opponent's grid with missed and hit shot prior to the attack
+
+                            UserManager.DisplayHitOrMiss(opponentsSpot.Location, hitOrMiss);
+
+
+
+
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine($"{player.UserName} has no remaining ships. Skipping turn.");
+                        Thread.Sleep(3000);
+                        continue;
+                    }
+                }
+                Console.Clear();
+                DisplayStatus();
+            }
+        }
+
+        private static GridSpot GetValidShotFromAttacker(UserModel opponent)
+        {
+            string shotLocation = String.Empty;
+            do
+            {
+                UserManager.AskForShotLocation();
+                shotLocation = Console.ReadLine();
+                opponent.UserGrid.IsValidSpot(shotLocation); 
+            } while (!opponent.UserGrid.IsValidSpot(shotLocation) || String.IsNullOrEmpty(shotLocation) || !opponent.UserGrid.IsLocationAttackable(shotLocation));
+
+            var  spot  = opponent.UserGrid.GetGridSpot(shotLocation);
+            return spot;
+        }
+
+        private void DisplayIntro() 
+        {
+            foreach (var line in UserManager.Intro())
+            {
+                Console.WriteLine(line);
+                if (line.Length > 40)
+                {
+                    Thread.Sleep(8000); // Longer lines take more time to read
+                }
+                else
+                {
+                    Thread.Sleep(1000); // Shorter lines take less time to read
+                }
+                Console.Clear();
+            }
+
+
+        }
+        private void DisplayStatus()
+        {
+            Console.WriteLine(GamePlay.DisplayGameStatus());
+            Thread.Sleep(10000); // Pause for 10 seconds to allow players to read the status
+            Console.Clear();
+        }
         public UserModel InitializeAPlayer()
         {
             Console.WriteLine(UserManager.AskForName());
             string usersName = Console.ReadLine();
+            // Validate name input
+            // Ensure the name is not empty and does not contain invalid characters
+            //Ensure name is unique among players
             UserModel player = new UserModel(usersName, GameGridSize);
             Console.WriteLine("\n");
 
@@ -124,7 +233,7 @@ namespace BattleShipConsoleApp
             foreach (var location in shipLocations)
             {
                 GridSpot spot = new GridSpot(location);
-                player.ShipLocations.Add(spot);
+                player.PlaceShip(spot);
             }
             Console.Clear();
             return player;

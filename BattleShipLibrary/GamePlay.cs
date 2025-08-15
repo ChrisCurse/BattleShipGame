@@ -19,7 +19,28 @@ namespace BattleShipLibrary
 
         public List<UserModel> Players { get; set; }
 
-        
+        public List<UserModel> RemainingPlayers
+        {
+            get
+            {
+                return Players.Where(p => p.RemainingFleet.Count > 0).ToList();
+            }
+        }
+        public int RemainingPlayersCount
+        {
+            get
+            {
+                return Players.Where(p => p.RemainingFleet.Count > 0).ToList().Count;
+            }
+        }
+        public int TotalPlayersCount
+        {
+            get
+            {
+                return Players.Count;
+            }
+        }
+
 
         public string DisplayGameStatus()
         {
@@ -32,6 +53,11 @@ namespace BattleShipLibrary
                 sb.AppendLine("------------------------------------------------------------------------------------------------\n");
             }
             return sb.ToString();
+        }
+
+        public bool IsGameOver()
+        {
+            return Players.Count(p=> p.RemainingFleet.Count > 0) <= 1;
         }
     }
 }
