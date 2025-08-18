@@ -93,10 +93,13 @@ namespace BattleShipConsoleApp
                 foreach (var player in GamePlay.Players)
                 {
                     UserManager.GreetUserForTurn(player.UserName);
+                    UserModel opponent = null;
+                    bool isHit = false;
+                    string resultMessage = string.Empty;
                     if (player.RemainingFleet.Count > 0)
                     {
                         // Player takes their turn
-                        Console.WriteLine($"{player.UserName}, it's your turn!");
+                        //Console.WriteLine($"{player.UserName}, it's your turn!");
                         // Here you would implement the logic for the player to take a shot
                         // For example, ask for input and process the shot
                         if(GamePlay.Players.Count > 2)
@@ -104,44 +107,85 @@ namespace BattleShipConsoleApp
                             //Get the opponent to attack from user  
                             UserManager.AskForPlayerToAttack(GamePlay.RemainingPlayers.Select(x => x.UserName));
                             string opponentName = Console.ReadLine();
-                            UserModel opponent = GamePlay.Players.FirstOrDefault(p => p.UserName.Equals(opponentName, StringComparison.OrdinalIgnoreCase));
-
-                            //Make method to retrieve opponent's gridspot
-                            GridSpot opponentsSpot = GetValidShotFromAttacker(opponent);
-                            bool hitOrMiss = player.AttackOpponent(opponent, opponentsSpot);
-
-                            //Now let the user know if they hit or missed
-                            //Display the opponent's grid with the shot result maybe?
-                            //You probably wanted to display the opponent's grid with missed and hit shot prior to the attack
-
-                            UserManager.DisplayHitOrMiss(opponentsSpot.Location, hitOrMiss);
-
-
-
-
+                            opponent = GamePlay.RemainingPlayers.FirstOrDefault(p => p.UserName.Equals(opponentName, StringComparison.OrdinalIgnoreCase));
+                            UserManager.OpponentFound(opponent.UserName);
+                            UserManager.YouCanAttackOpponent(opponent.UserName);
+                            Console.Clear();
                         }
+                        else
+                        {
+                            opponent = GamePlay.RemainingPlayers.FirstOrDefault(p => p != player);
+                            
+
+                            if (opponent == null)
+                            {
+                                Console.WriteLine("No valid opponent found. It looks like you WON!!!");
+                                Thread.Sleep(3000);
+                                break;
+                            }
+                            else
+                            {
+                                UserManager.YouCanAttackOpponent(opponent.UserName);
+                            }
+                        }
+
+                        //Make method to retrieve opponent's gridspot
+                        GridSpot opponentsSpot = GetValidShotFromAttacker(opponent);
+                        isHit = player.AttackOpponent(opponent, opponentsSpot);
+
+                        //Now let the user know if they hit or missed
+                        //Display the opponent's grid with the shot result maybe?
+                        //You probably wanted to display the opponent's grid with missed and hit shot prior to the attack
+
+                        resultMessage = UserManager.DisplayHitOrMiss(opponentsSpot.Location, isHit);
                     }
                     else
                     {
                         Console.WriteLine($"{player.UserName} has no remaining ships. Skipping turn.");
                         Thread.Sleep(3000);
+                        Console.Clear();
                         continue;
                     }
+                    Console.WriteLine(resultMessage);
+                    Thread.Sleep(3000);
+                    Console.Clear();
                 }
                 Console.Clear();
                 DisplayStatus();
             }
         }
+       
 
         private static GridSpot GetValidShotFromAttacker(UserModel opponent)
         {
             string shotLocation = String.Empty;
+            bool isValid = false;
+            bool isAttackable = false;
+            bool isAnAnswer = false;
+            string message = String.Empty;
             do
             {
-                UserManager.AskForShotLocation();
+               string messageToAttacker = UserManager.AskForShotLocation(opponent);
+
+                Console.WriteLine(messageToAttacker);
                 shotLocation = Console.ReadLine();
-                opponent.UserGrid.IsValidSpot(shotLocation); 
-            } while (!opponent.UserGrid.IsValidSpot(shotLocation) || String.IsNullOrEmpty(shotLocation) || !opponent.UserGrid.IsLocationAttackable(shotLocation));
+                isAnAnswer = !String.IsNullOrEmpty(shotLocation);
+                if (isAnAnswer)
+                {
+                    isValid = opponent.UserGrid.IsValidSpot(shotLocation);
+                    if (isValid) 
+                    {
+                        isAttackable = opponent.UserGrid.IsLocationAttackable(shotLocation);
+                        
+
+                    }
+
+                }
+                
+                
+                message = UserManager.FeedbackOnChoiceOfAttack(isAnAnswer, isAttackable, isValid);
+                Console.WriteLine(message);
+            } while (!isValid || !isAnAnswer || !isAttackable);
 
             var  spot  = opponent.UserGrid.GetGridSpot(shotLocation);
             return spot;
@@ -154,7 +198,7 @@ namespace BattleShipConsoleApp
                 Console.WriteLine(line);
                 if (line.Length > 40)
                 {
-                    Thread.Sleep(8000); // Longer lines take more time to read
+                    Thread.Sleep(2000); // Longer lines take more time to read
                 }
                 else
                 {
@@ -168,7 +212,7 @@ namespace BattleShipConsoleApp
         private void DisplayStatus()
         {
             Console.WriteLine(GamePlay.DisplayGameStatus());
-            Thread.Sleep(10000); // Pause for 10 seconds to allow players to read the status
+            Thread.Sleep(5000); // Pause for 10 seconds to allow players to read the status
             Console.Clear();
         }
         public UserModel InitializeAPlayer()

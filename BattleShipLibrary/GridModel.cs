@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 
 namespace BattleShipLibrary
 {
@@ -103,7 +104,7 @@ namespace BattleShipLibrary
 
         }
         public bool IsLocationAttackable(string location) 
-        { GridSpot space = Spaces.Where(s => s.Location == location).FirstOrDefault();
+        { GridSpot space = Spaces.Where(s => s.Location.Equals( location, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
             switch (space.Status) 
             {
 
@@ -140,17 +141,17 @@ namespace BattleShipLibrary
         public bool IsValidSpot(GridSpot spot)
         {
             // Check if the spot is within the grid boundaries
-            return Spaces.Any(s => s.Location == spot.Location);
+            return Spaces.Any(s => s.Location.Equals( spot.Location, StringComparison.OrdinalIgnoreCase));
         }
         public bool IsValidSpot(string location)
         {
             // Check if the spot is within the grid boundaries
-            return Spaces.Any(s => s.Location == location);
+            return Spaces.Any(s => s.Location.Equals( location,StringComparison.OrdinalIgnoreCase));
         }
 
         public GridSpot GetGridSpot(string Location)
         {
-            return Spaces.Where(s => s.Location == Location).FirstOrDefault();
+            return Spaces.Where(s => s.Location.Equals(Location,StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
 
 
 

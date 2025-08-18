@@ -27,9 +27,12 @@ namespace BattleShipLibrary
             return "Please enter the location of your ship (e.g., A1, B2): ";
         }
 
-        public static string AskForShotLocation()
+        public static string AskForShotLocation(UserModel opponent)
         {
-            return "Please enter the location you want to shoot at (e.g., A1, B2): ";
+            return $"You are ATTACKING {opponent.UserName.ToUpper()}\n"
+                + "Please enter the location you want to shoot at (e.g., A1, B2): \n\n\n" +
+                
+                opponent.UserGrid.DisplayGrid();
         }
         public static string AskForPlayerToAttack(IEnumerable<string> choices)
         {
@@ -88,10 +91,10 @@ namespace BattleShipLibrary
 
             sb.AppendLine($" --------------- ");
             sb.AppendLine($"|               |");
-            sb.AppendLine($"| 1234567891234 |");
+            sb.AppendLine($"| 1234567891234|");
             sb.AppendLine($"|               |");
             sb.AppendLine($"|               |");
-            sb.AppendLine($"|      {location}     |");
+            sb.AppendLine($"|      "+$"{location}"+"       |");
             sb.AppendLine($"|               |");
             sb.AppendLine($"|               |");
             sb.AppendLine($" --------------- ");
@@ -99,6 +102,36 @@ namespace BattleShipLibrary
             sb.Replace("1234567891234", didYouHit);
             return sb.ToString();
 
+        }
+
+        public static string OpponentFound(string opponentName)
+        {
+            return $"You have found {opponentName}!";
+        }
+        public static string YouCanAttackOpponent(string opponentName)
+        {
+            return $"You can  now attack {opponentName}";
+        }
+        public static string FeedbackOnChoiceOfAttack(bool isAnAnswer,bool isAttackable, bool isValid)
+        {
+            string MessageToUser = string.Empty;
+            if (!isAnAnswer)
+            {
+                MessageToUser += "You did not enter anything. Please try again.\n ";
+            }
+            else if (!isAttackable)
+            {
+                MessageToUser += "SORRY!!! \n You cannot attack this player at this location.\n You or someone else may have already fired here. \n Please try again.\n";
+            }
+            else if (!isValid)
+            {
+                MessageToUser += "Invalid location. Please try again.\n";
+            }
+            else
+            {
+                MessageToUser += "Your attack was successful!\n";
+            }
+            return MessageToUser;
         }
     }
 }
