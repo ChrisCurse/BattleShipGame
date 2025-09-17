@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace BattleShipLibrary
+namespace BattleShipLibrary.Models
 {
     public class UserModel
     {
@@ -24,30 +24,30 @@ namespace BattleShipLibrary
             {
                 throw new ArgumentNullException(nameof(UserGrid), "User grid cannot be null.");
             }
-            _shipLocations = new List<GridSpot>();
+            _shipLocations = new List<GridSpotModel>();
             ShotList = new List<ShotsTaken>();
         }
         public string UserName { get; set; }
         // Updated property to avoid using the 'field' keyword, which is causing the CS8652 error.
-        public List<GridSpot> ShipLocations
+        public List<GridSpotModel> ShipLocations
         {
             get { return _shipLocations; }
             private set { _shipLocations = value; }
         }
-        private List<GridSpot> _shipLocations;
+        private List<GridSpotModel> _shipLocations;
 
         //List of all shots taken by the user on the opponent's grid
         public List<ShotsTaken> ShotList { get; set; }
-        public List<GridSpot> RemainingFleet { get { return ShipLocations.Where(x => x.Status == Status.Ship).ToList(); } }
-        public List<GridSpot> Casualties { get { return ShipLocations.Where(x => x.Status == Status.Hit).ToList(); } }
-        public List<ShotsTaken> MissedShots { get { return ShotList.Where(x => x.Item2.Status == Status.Miss).ToList(); } }
-        public List<ShotsTaken> HitShots { get { return ShotList.Where(x => x.Item2.Status == Status.Hit).ToList(); } }
+        public List<GridSpotModel> RemainingFleet { get { return ShipLocations.Where(x => x.Status == SpotStatus.Ship).ToList(); } }
+        public List<GridSpotModel> Casualties { get { return ShipLocations.Where(x => x.Status == SpotStatus.Hit).ToList(); } }
+        public List<ShotsTaken> MissedShots { get { return ShotList.Where(x => x.Item2.Status == SpotStatus.Miss).ToList(); } }
+        public List<ShotsTaken> HitShots { get { return ShotList.Where(x => x.Item2.Status == SpotStatus.Hit).ToList(); } }
 
         public GridModel UserGrid { get; private set; }
 
-        public class ShotsTaken : Tuple<string, GridSpot>
+        public class ShotsTaken : Tuple<string, GridSpotModel>
         {
-            public ShotsTaken(string OpponentsName, GridSpot gridSpot) : base(OpponentsName, gridSpot)
+            public ShotsTaken(string OpponentsName, GridSpotModel gridSpot) : base(OpponentsName, gridSpot)
             {
                 if (string.IsNullOrEmpty(OpponentsName))
                 {
@@ -62,7 +62,7 @@ namespace BattleShipLibrary
 
         public int GetNumberOfShipsRemaining()
         {
-            return ShipLocations.Count(x => x.Status == Status.Ship);
+            return ShipLocations.Count(x => x.Status == SpotStatus.Ship);
         }
 
         public int GetNumberOfHits()
@@ -84,7 +84,7 @@ namespace BattleShipLibrary
         {
             return ShotList.Count;
         }
-        public bool ReceiveShot(GridSpot spot)
+        public bool ReceiveShot(GridSpotModel spot)
         {
             if (spot == null)
             {
@@ -95,19 +95,19 @@ namespace BattleShipLibrary
                 throw new Exception($"Spot {spot.Location} not available on the board"); // Spot is not available for a shot
             }
             // Mark the spot as hit or miss based on the status of the spot
-            if (ShipLocations.Any(s => s.Location == spot.Location && s.Status == Status.Ship))
+            if (ShipLocations.Any(s => s.Location == spot.Location && s.Status == SpotStatus.Ship))
             {
-                ShipLocations.First(s => s.Location == spot.Location).Status = Status.Hit; // Mark the ship as hit
+                ShipLocations.First(s => s.Location == spot.Location).Status = SpotStatus.Hit; // Mark the ship as hit
                 return true; // Hit
             }
             else
             {
-                spot.Status = Status.Miss;
+                spot.Status = SpotStatus.Miss;
                 return false; // Miss
             }
         }
 
-        public bool AttackOpponent(UserModel opponent, GridSpot spot)
+        public bool AttackOpponent(UserModel opponent, GridSpotModel spot)
         {
             if (opponent == null)
             {
@@ -126,7 +126,7 @@ namespace BattleShipLibrary
             return hit; // Return whether the shot was a hit or miss
         }
 
-        public void PlaceShip(GridSpot spot)
+        public void PlaceShip(GridSpotModel spot)
         {
             if (spot == null)
             {
@@ -136,7 +136,7 @@ namespace BattleShipLibrary
             {
                 throw new Exception($"Spot {spot.Location} not available for ship placement"); // Spot is not available for ship placement
             }
-            spot.Status = Status.Ship; // Mark the spot as occupied by a ship
+            spot.Status = SpotStatus.Ship; // Mark the spot as occupied by a ship
             ShipLocations.Add(spot); // Add the ship to the user's ship locations
         }
 

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using BattleShipLibrary.Models;
 
 namespace BattleShipConsoleApp
 {
@@ -16,6 +17,7 @@ namespace BattleShipConsoleApp
             game.Start();
             game.PlayGame();
 
+            Console.ReadLine();
         }
     }
 
@@ -130,7 +132,7 @@ namespace BattleShipConsoleApp
                         }
 
                         //Make method to retrieve opponent's gridspot
-                        GridSpot opponentsSpot = GetValidShotFromAttacker(opponent);
+                        GridSpotModel opponentsSpot = GetValidShotFromAttacker(opponent);
                         isHit = player.AttackOpponent(opponent, opponentsSpot);
 
                         //Now let the user know if they hit or missed
@@ -156,7 +158,7 @@ namespace BattleShipConsoleApp
         }
        
 
-        private static GridSpot GetValidShotFromAttacker(UserModel opponent)
+        private static GridSpotModel GetValidShotFromAttacker(UserModel opponent)
         {
             string shotLocation = String.Empty;
             bool isValid = false;
@@ -245,7 +247,7 @@ namespace BattleShipConsoleApp
                         Console.WriteLine("You have already placed a ship at this location. Please choose a different location.");
                         continue;
                     }
-                    else if (!player.UserGrid.IsValidSpot(new GridSpot(shipLocation)))
+                    else if (!player.UserGrid.IsValidSpot(new GridSpotModel(shipLocation)))
                     {
 
                         Console.WriteLine("The placed that you have selected is not a valid spot or place for a ship. Please choose a different location. ");
@@ -276,7 +278,7 @@ namespace BattleShipConsoleApp
 
             foreach (var location in shipLocations)
             {
-                GridSpot spot = new GridSpot(location);
+                GridSpotModel spot = new GridSpotModel(location);
                 player.PlaceShip(spot);
             }
             Console.Clear();

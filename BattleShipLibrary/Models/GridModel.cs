@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 
-namespace BattleShipLibrary
+namespace BattleShipLibrary.Models
 {
     public class GridModel
     {
@@ -22,7 +22,7 @@ namespace BattleShipLibrary
                 throw new ArgumentException("Number must be a perfect square: \n Try anyone of these: 1, 4, 9, 16, 25, 36, 49, 64, 81, and 100");
             }
 
-            Spaces = new List<GridSpot>(numSpaces);
+            Spaces = new List<GridSpotModel>(numSpaces);
 
             for (int i = 0; i < root; i++)
             {
@@ -30,7 +30,7 @@ namespace BattleShipLibrary
                 int StartingNumber = 1;
                 while (StartingNumber <= root)
                 {
-                    Spaces.Add(new GridSpot(letter + StartingNumber));
+                    Spaces.Add(new GridSpotModel(letter + StartingNumber));
                     StartingNumber++;
                 }
 
@@ -50,8 +50,8 @@ namespace BattleShipLibrary
         }
         private string ReplaceWithHitOrMissSymbol(string gridDisplay)
         {
-            List<GridSpot> hitSpots = Spaces.Where(s => s.Status == Status.Hit).ToList();
-            List<GridSpot> missSpots = Spaces.Where(s => s.Status == Status.Miss).ToList();
+            List<GridSpotModel> hitSpots = Spaces.Where(s => s.Status == SpotStatus.Hit).ToList();
+            List<GridSpotModel> missSpots = Spaces.Where(s => s.Status == SpotStatus.Miss).ToList();
 
             foreach (var spot in hitSpots)
             {
@@ -63,7 +63,7 @@ namespace BattleShipLibrary
             }
             return gridDisplay;
         }
-        private List<GridSpot> Spaces { get;  set; }
+        private List<GridSpotModel> Spaces { get;  set; }
 
         public string DisplayGrid(bool flipped = false)
         {
@@ -104,13 +104,13 @@ namespace BattleShipLibrary
 
         }
         public bool IsLocationAttackable(string location) 
-        { GridSpot space = Spaces.Where(s => s.Location.Equals( location, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+        { GridSpotModel space = Spaces.Where(s => s.Location.Equals( location, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
             switch (space.Status) 
             {
 
-                case Status.Empty:
+                case SpotStatus.Empty:
                     return true; // Spot is empty, available for placement
-                case Status.Ship:
+                case SpotStatus.Ship:
                     return true; // Spot has a ship, not available
                 default:
                     return false; // Spot is either Hit or Miss, not available
@@ -123,13 +123,13 @@ namespace BattleShipLibrary
 
 
         //Function to check if a spot is available for placement
-        public bool IsSpotAvailable(GridSpot spot)
+        public bool IsSpotAvailable(GridSpotModel spot)
         {
             switch (spot.Status)
             {
-                case Status.Empty:
+                case SpotStatus.Empty:
                     return true; // Spot is empty, available for placement
-                case Status.Ship:
+                case SpotStatus.Ship:
                     return false; // Spot has a ship, not available
                 default:
                     return false; // Spot is either Hit or Miss, not available
@@ -138,7 +138,7 @@ namespace BattleShipLibrary
 
         }
         // Function to check if a spot is valid for a shot
-        public bool IsValidSpot(GridSpot spot)
+        public bool IsValidSpot(GridSpotModel spot)
         {
             // Check if the spot is within the grid boundaries
             return Spaces.Any(s => s.Location.Equals( spot.Location, StringComparison.OrdinalIgnoreCase));
@@ -149,7 +149,7 @@ namespace BattleShipLibrary
             return Spaces.Any(s => s.Location.Equals( location,StringComparison.OrdinalIgnoreCase));
         }
 
-        public GridSpot GetGridSpot(string Location)
+        public GridSpotModel GetGridSpot(string Location)
         {
             return Spaces.Where(s => s.Location.Equals(Location,StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
 

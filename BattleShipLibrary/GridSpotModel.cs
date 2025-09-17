@@ -2,12 +2,12 @@
 
 namespace BattleShipLibrary
 {
-    public class GridSpot
+    public class GridSpotModel
     {
-        public GridSpot(string location)
+        public GridSpotModel(string location)
         {
             this.Location = location;
-            Status = Status.Empty; // Initialize the spot as empty
+            Status = SpotStatus.Empty; // Initialize the spot as empty
         }
         public string Location
         {
@@ -43,7 +43,7 @@ namespace BattleShipLibrary
             get { return int.Parse(_location.Substring(1)); }
         }
 
-        public Status Status { get; set; }
+        public SpotStatus Status { get; set; }
 
         //public bool IsValidSpot()
         //{
@@ -54,14 +54,6 @@ namespace BattleShipLibrary
         //    }
 
         //}
-
-    }
-    public enum Status
-    {
-        Empty, //No ship placed here
-        Ship, //Ship placed here
-        Hit, //Ship hit here
-        Miss //Shot fired here but no ship
 
     }
 
