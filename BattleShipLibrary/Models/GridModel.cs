@@ -22,7 +22,7 @@ namespace BattleShipLibrary.Models
                 throw new ArgumentException("Number must be a perfect square: \n Try anyone of these: 1, 4, 9, 16, 25, 36, 49, 64, 81, and 100");
             }
 
-            Spaces = new List<GridSpotModel>(numSpaces);
+            _spaces = new List<GridSpotModel>(numSpaces);
 
             for (int i = 0; i < root; i++)
             {
@@ -63,8 +63,21 @@ namespace BattleShipLibrary.Models
             }
             return gridDisplay;
         }
-        private List<GridSpotModel> Spaces { get;  set; }
+        public List<GridSpotModel> Spaces { get { return _spaces; }   }
+        private List<GridSpotModel> _spaces;
 
+        public void updateGridSpotStatus(string location, SpotStatus status)
+        {
+            GridSpotModel space = Spaces.Where(s => s.Location.Equals(location, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+            if (space != null)
+            {
+                space.Status = status;
+            }
+            else
+            {
+                throw new ArgumentException($"Location {location} not found in the grid.");
+            }
+        }
         public string DisplayGrid(bool flipped = false)
         {
             string gridDisplay = string.Empty;

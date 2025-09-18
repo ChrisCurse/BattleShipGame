@@ -85,7 +85,7 @@ namespace BattleShipLibrary.Models
             return ShotList.Count;
         }
         public bool ReceiveShot(GridSpotModel spot)
-        {
+        { bool result = false;
             if (spot == null)
             {
                 throw new ArgumentNullException(nameof(spot), "GridSpot cannot be null.");
@@ -97,14 +97,17 @@ namespace BattleShipLibrary.Models
             // Mark the spot as hit or miss based on the status of the spot
             if (ShipLocations.Any(s => s.Location == spot.Location && s.Status == SpotStatus.Ship))
             {
-                ShipLocations.First(s => s.Location == spot.Location).Status = SpotStatus.Hit; // Mark the ship as hit
-                return true; // Hit
+                var spotFound = ShipLocations.First(s => s.Location == spot.Location);
+                spotFound.Status = SpotStatus.Hit;// Mark the ship as hit
+                result = true; // Hit
             }
             else
             {
                 spot.Status = SpotStatus.Miss;
-                return false; // Miss
+                result = false; // Miss
             }
+            updateUserGrid();
+            return result;
         }
 
         public bool AttackOpponent(UserModel opponent, GridSpotModel spot)
@@ -138,6 +141,17 @@ namespace BattleShipLibrary.Models
             }
             spot.Status = SpotStatus.Ship; // Mark the spot as occupied by a ship
             ShipLocations.Add(spot); // Add the ship to the user's ship locations
+            updateUserGrid();
+        }
+
+        private void updateUserGrid() 
+        {
+            foreach (var ship in ShipLocations)
+            {
+                UserGrid.updateGridSpotStatus(ship.Location, ship.Status);
+            }
+            
+
         }
 
        

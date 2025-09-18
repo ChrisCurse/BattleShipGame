@@ -43,9 +43,10 @@ namespace BattleShipLibrary
         }
 
 
-        public string DisplayGameStatus()
+        public string DisplayGameStatus(int roundNumber)
         {
             StringBuilder sb = new StringBuilder();
+            sb.AppendLine($"Current ROUND: {roundNumber}\n");
             foreach (var player in Players)
             {
                 sb.AppendLine($"{player.UserName} has {player.GetNumberOfShipsRemaining()} ships remaining.");

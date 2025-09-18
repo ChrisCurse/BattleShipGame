@@ -28,9 +28,10 @@ namespace BattleShipLibrary
             return "Please enter the location of your ship (e.g., A1, B2): ";
         }
 
-        public static string AskForShotLocation(UserModel opponent)
+        public static string AskForShotLocation(UserModel attacker, UserModel opponent)
         {
-            return $"You are ATTACKING {opponent.UserName.ToUpper()}\n"
+            return $"Hey {attacker.UserName.ToUpper()} \n\n" +
+                $"You are ATTACKING {opponent.UserName.ToUpper()}\n"
                 + "Please enter the location you want to shoot at (e.g., A1, B2): \n\n\n" +
                 
                 opponent.UserGrid.DisplayGrid();
@@ -122,7 +123,7 @@ namespace BattleShipLibrary
             }
             else if (!isAttackable)
             {
-                MessageToUser += "SORRY!!! \n You cannot attack this player at this location.\n You or someone else may have already fired here. \n Please try again.\n";
+                MessageToUser += "\nSORRY!!! \n You cannot attack this player at this location.\n You or someone else may have already fired here. \n Please try again.\n";
             }
             else if (!isValid)
             {
